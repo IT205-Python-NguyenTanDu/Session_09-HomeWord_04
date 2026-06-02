@@ -1,0 +1,143 @@
+Phân tích và Thiết kế Giải pháp
+1. Phân tích Input / Output
+🔹 Input
+order_list: danh sách đơn hàng khởi tạo sẵn (kiểu list[str]), mỗi phần tử có định dạng "MÃ - TRẠNG_THÁI"
+choice: lựa chọn chức năng menu chính (kiểu str, nhập từ bàn phím, hợp lệ: "1" – "4")
+sub_choice: lựa chọn chức năng sub-menu cập nhật (kiểu str, hợp lệ: "1" – "4")
+order_id: mã đơn hàng khi thêm hoặc sửa (kiểu str)
+status: trạng thái đơn hàng khi thêm hoặc sửa (kiểu str)
+location: vị trí cần sửa hoặc xóa (nhập kiểu str, ép sang int sau khi kiểm tra)
+Các dữ liệu nhập từ người dùng cần đảm bảo:
+
+Không rỗng sau khi .strip()
+Được chuẩn hóa bằng .strip().upper()
+location phải là số nguyên dương và nằm trong khoảng [1, len(order_list)]
+
+
+🔹 Output
+
+Khung menu được vẽ bằng ký tự border (+, =, |) với width = 65 (menu chính) và width = 50 (sub-menu)
+Danh sách đơn hàng hiển thị có đánh số thứ tự
+Thông báo trạng thái hệ thống:
+
+Thêm thành công kèm tên đơn hàng vừa thêm
+Sửa thành công tại vị trí được chọn
+Xóa thành công kèm tên đơn hàng vừa xóa
+Thông báo lỗi khi nhập sai / để trống / vượt vị trí
+
+
+Bảng thống kê số lượng theo từng trạng thái và tổng số đơn hàng
+Thông báo kết thúc chương trình khi chọn thoát
+
+
+2. Đề xuất Giải pháp
+🔹 Cấu trúc chương trình
+
+Sử dụng vòng lặp vô hạn (while True) để duy trì menu chính
+Sử dụng vòng lặp lồng (while sub_choice != "4") để duy trì sub-menu cập nhật
+Sử dụng cấu trúc điều kiện đa nhánh (match-case) để xử lý từng chức năng
+
+🔹 Phương pháp xử lý dữ liệu
+Chuẩn hóa chuỗi:
+
+Loại bỏ khoảng trắng đầu/cuối bằng .strip()
+Chuyển về chữ hoa bằng .upper()
+
+Kiểm tra hợp lệ dữ liệu:
+
+Kiểm tra chuỗi rỗng trước khi xử lý order_id và status
+Kiểm tra location là số bằng .isdigit()
+Kiểm tra location nằm trong giới hạn danh sách: 1 <= location <= len(order_list)
+
+🔹 Các thao tác với danh sách
+
+Duyệt danh sách bằng enumerate(order_list, start=1) để hiển thị có thứ tự
+Thêm phần tử bằng list.append()
+Gán lại phần tử bằng order_list[location - 1] = new_order
+Xóa phần tử bằng list.pop(location - 1)
+Tách order_id và status bằng str.split(" - ") phục vụ thống kê
+
+
+3. Thiết kế Thuật toán (Pseudocode)
+START
+    Khởi tạo order_list = ["GE001 - PENDING", "GE002 - DELIVERING", "GR003 - CANCELLED"]
+
+    WHILE True:
+        Vẽ khung menu chính (width = 65)
+        Nhập choice từ bàn phím
+
+        MATCH choice:
+
+        CASE "1" – Hiển thị danh sách:
+            IF order_list rỗng:
+                Thông báo danh sách trống
+            Duyệt enumerate(order_list, start=1):
+                In "STT. MÃ - TRẠNG_THÁI"
+
+        CASE "2" – Cập nhật đơn hàng:
+            sub_choice = ""
+            WHILE sub_choice != "4":
+                Vẽ khung sub-menu (width = 50)
+                Nhập sub_choice
+
+                MATCH sub_choice:
+
+                CASE "1" – Thêm đơn hàng mới:
+                    WHILE True:
+                        Nhập order_id → strip().upper()
+                        IF order_id rỗng: thông báo, tiếp tục
+                        Nhập status → strip().upper()
+                        IF status rỗng: thông báo, tiếp tục
+                        THOÁT vòng lặp
+                    Ghép new_order = f"{order_id} - {status}"
+                    order_list.append(new_order)
+                    Thông báo thêm thành công
+
+                CASE "2" – Sửa đơn hàng theo vị trí:
+                    WHILE True:
+                        Nhập location
+                        IF không isdigit(): thông báo, tiếp tục
+                        Ép int(location)
+                        IF ngoài [1, len(order_list)]: thông báo, tiếp tục
+                        THOÁT vòng lặp
+                    WHILE True:
+                        Nhập order_id, status (validate như Thêm)
+                        THOÁT vòng lặp
+                    order_list[location - 1] = f"{order_id} - {status}"
+                    Thông báo sửa thành công
+
+                CASE "3" – Xóa đơn hàng theo vị trí:
+                    WHILE True:
+                        Nhập location
+                        IF không isdigit(): thông báo, tiếp tục
+                        Ép int(location)
+                        IF ngoài [1, len(order_list)]: thông báo, tiếp tục
+                        THOÁT vòng lặp
+                    deleted = order_list.pop(location - 1)
+                    Thông báo xóa thành công kèm tên đơn hàng
+
+                CASE "4" – Quay lại:
+                    Thông báo trở về menu chính
+                    THOÁT vòng lặp sub
+
+                DEFAULT:
+                    Thông báo lựa chọn không hợp lệ
+
+        CASE "3" – Thống kê đơn hàng:
+            Đặt pending = delivering = completed = cancelled = 0
+            Duyệt từng order trong order_list:
+                Tách status = order.split(" - ")[1]
+                IF status == "PENDING"    → pending += 1
+                IF status == "DELIVERING" → delivering += 1
+                IF status == "COMPLETED"  → completed += 1
+                DEFAULT                  → cancelled += 1
+            In số lượng từng trạng thái và tổng len(order_list)
+
+        CASE "4" – Thoát:
+            Thông báo kết thúc chương trình
+            THOÁT vòng lặp chính (break)
+
+        DEFAULT:
+            Thông báo lựa chọn không hợp lệ (1-4)
+
+END
